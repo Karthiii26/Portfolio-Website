@@ -53,7 +53,8 @@ body {
 .p2,
 .p3,
 .p4,
-.p5 {
+.p5,
+.p6 {
   height: 35vh;
   background: rgba(255, 255, 255, .03);
   border: 1px solid rgba(255, 255, 255, .08);
@@ -69,7 +70,8 @@ body {
 .p2::before,
 .p3::before,
 .p4::before,
-.p5::before {
+.p5::before,
+.p6::before {
   content: '';
   position: absolute;
   left: 0;
@@ -84,7 +86,8 @@ body {
 .p2:hover,
 .p3:hover,
 .p4:hover,
-.p5:hover {
+.p5:hover,
+.p6:hover {
   border-color: rgba(60, 231, 255, .35);
   box-shadow: 0 16px 32px rgba(60, 231, 255, .10);
   transform: translateY(-6px);
@@ -354,6 +357,7 @@ body {
 .p3,
 .p4,
 .p5,
+.p6,
 .github {
   opacity: 0;
   transform: translateY(25px);
@@ -365,6 +369,7 @@ body.page-ready .p2,
 body.page-ready .p3,
 body.page-ready .p4,
 body.page-ready .p5,
+body.page-ready .p6,
 body.page-ready .github {
   animation: fadeUp 0.8s ease-out forwards;
 }
@@ -375,7 +380,8 @@ body.page-ready .p2   { animation-delay: .20s;  }
 body.page-ready .p3   { animation-delay: .30s;  }
 body.page-ready .p4   { animation-delay: .40s;  }
 body.page-ready .p5   { animation-delay: .50s;  }
-body.page-ready .github { animation-delay: .60s; }
+body.page-ready .p6   { animation-delay: .60s;  }
+body.page-ready .github { animation-delay: .70s; }
 
 
 footer {
@@ -411,7 +417,8 @@ footer {
   .p2,
   .p3,
   .p4,
-  .p5 {
+  .p5,
+  .p6 {
     height: auto;
   }
 }
@@ -427,7 +434,8 @@ footer {
   .p2,
   .p3,
   .p4,
-  .p5 {
+  .p5,
+  .p6 {
     padding: 18px;
     padding-left: 40px;
   }
@@ -464,7 +472,8 @@ footer {
   .p2,
   .p3,
   .p4,
-  .p5 {
+  .p5,
+  .p6 {
     height: auto;
     padding: 16px;
     padding-left: 32px;
@@ -518,7 +527,8 @@ footer {
   .p2,
   .p3,
   .p4,
-  .p5 {
+  .p5,
+  .p6 {
     padding: 14px;
     padding-left: 26px;
   }
