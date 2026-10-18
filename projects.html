@@ -8,7 +8,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="projects.css?v=1.1">
+  <link rel="stylesheet" href="projects.css?v=1.2">
   <link rel="stylesheet" href="navbar.css">
   <script src="navbar.js" defer></script>
   <link rel="icon" type="image/png" href="photos/favicon.png">
@@ -21,15 +21,37 @@
   </div>
   <div id="navbar"></div>
   <script>
+    function initScrollReveal() {
+      const revealElements = document.querySelectorAll('.project-card, .github');
+
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry, index) => {
+          if (entry.isIntersecting) {
+            // Subtle stagger if multiple cards become visible in the same batch
+            setTimeout(() => {
+              entry.target.classList.add('visible');
+            }, index * 90);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -30px 0px'
+      });
+
+      revealElements.forEach(el => observer.observe(el));
+    }
+
     window.addEventListener('load', () => {
       const loader = document.getElementById('loader');
-      // Start fading the loader after 700 ms
       setTimeout(() => {
-        loader.classList.add('fade-out');
-        // Loader CSS transition is 0.6 s — add page-ready once it's fully gone
+        if (loader) {
+          loader.classList.add('fade-out');
+        }
         setTimeout(() => {
           document.body.classList.add('page-ready');
-        }, 650); // slightly over the 0.6s transition
+          initScrollReveal();
+        }, 650);
       }, 700);
     });
   </script>
@@ -38,7 +60,7 @@
     <p>A showcase of my work and personal projects</p>
   </div>
   <div class="container">
-    <div class="p1">
+    <div class="p1 project-card">
       <div class="title">
         <h1>Deepfake Detection System</h1>
 
@@ -68,7 +90,7 @@
       </div>
     </div>
 
-    <div class="p2">
+    <div class="p2 project-card">
       <div class="title">
         <h1>Portfolio Website</h1>
 
@@ -98,7 +120,7 @@
         <p>Git & GitHub</p>
       </div>
     </div>
-    <div class="p3">
+    <div class="p3 project-card">
       <div class="title">
         <h1>Movie & Theatre Booking System</h1>
 
@@ -127,7 +149,7 @@
       </div>
     </div>
 
-    <div class="p4">
+    <div class="p4 project-card">
       <div class="title">
         <h1>ResumeMatch AI</h1>
 
@@ -158,7 +180,7 @@
       </div>
     </div>
 
-    <div class="p5">
+    <div class="p5 project-card">
       <div class="title">
         <h1>QueryPilot</h1>
 
@@ -189,7 +211,7 @@
       </div>
     </div>
 
-    <div class="p6">
+    <div class="p6 project-card">
       <div class="title">
         <h1>CodeSentra - AI Code Detector</h1>
 
@@ -216,7 +238,6 @@
         <p>CodeBERT</p>
         <p>FastAPI</p>
         <p>scikit-learn</p>
-        <p>Vercel</p>
         <p>Render</p>
       </div>
     </div>
@@ -228,7 +249,7 @@
     </div>
 
     <!-- Upcoming section hidden for now -->
-    <div class="upcoming" style="display:none">
+    <div class="upcoming project-card" style="display:none">
       <div class="dev">
         <img src="photos/loader-circle.svg" alt="loader">
         <h2>IN DEVELOPMENT</h2>

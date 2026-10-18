@@ -49,6 +49,7 @@ body {
   gap: 26px;
 }
 
+.project-card,
 .p1,
 .p2,
 .p3,
@@ -63,9 +64,27 @@ body {
   padding-left: 50px;
   position: relative;
   overflow: hidden;
-
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+  will-change: opacity, transform;
 }
 
+.project-card.visible,
+.p1.visible,
+.p2.visible,
+.p3.visible,
+.p4.visible,
+.p5.visible,
+.p6.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.project-card::before,
 .p1::before,
 .p2::before,
 .p3::before,
@@ -82,15 +101,17 @@ body {
 
 }
 
-.p1:hover,
-.p2:hover,
-.p3:hover,
-.p4:hover,
-.p5:hover,
-.p6:hover {
+.project-card.visible:hover,
+.p1.visible:hover,
+.p2.visible:hover,
+.p3.visible:hover,
+.p4.visible:hover,
+.p5.visible:hover,
+.p6.visible:hover {
   border-color: rgba(60, 231, 255, .35);
-  box-shadow: 0 16px 32px rgba(60, 231, 255, .10);
+  box-shadow: 0 16px 32px rgba(60, 231, 255, .14);
   transform: translateY(-6px);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .title {
@@ -350,38 +371,41 @@ body {
   transform: scale(1.1);
 }
 
-/* Elements start hidden; animations fire only once .page-ready is set on <body> */
-.top,
-.p1,
-.p2,
-.p3,
-.p4,
-.p5,
-.p6,
-.github {
+/* Page entrance - top header */
+.top {
   opacity: 0;
   transform: translateY(25px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.page-ready .top,
-body.page-ready .p1,
-body.page-ready .p2,
-body.page-ready .p3,
-body.page-ready .p4,
-body.page-ready .p5,
-body.page-ready .p6,
-body.page-ready .github {
-  animation: fadeUp 0.8s ease-out forwards;
+body.page-ready .top {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-body.page-ready .top  { animation-delay: 0s;    }
-body.page-ready .p1   { animation-delay: .10s;  }
-body.page-ready .p2   { animation-delay: .20s;  }
-body.page-ready .p3   { animation-delay: .30s;  }
-body.page-ready .p4   { animation-delay: .40s;  }
-body.page-ready .p5   { animation-delay: .50s;  }
-body.page-ready .p6   { animation-delay: .60s;  }
-body.page-ready .github { animation-delay: .70s; }
+/* GitHub section entrance on scroll */
+.github {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.github.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.github button {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.github button:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(60, 231, 255, 0.35);
+  filter: brightness(1.08);
+}
 
 
 footer {
@@ -413,6 +437,7 @@ footer {
     gap: 22px;
   }
 
+  .project-card,
   .p1,
   .p2,
   .p3,
@@ -430,6 +455,7 @@ footer {
     padding: 0 16px;
   }
 
+  .project-card,
   .p1,
   .p2,
   .p3,
@@ -468,6 +494,7 @@ footer {
     padding: 0 14px;
   }
 
+  .project-card,
   .p1,
   .p2,
   .p3,
@@ -523,6 +550,7 @@ footer {
     font-size: 14px;
   }
 
+  .project-card,
   .p1,
   .p2,
   .p3,
