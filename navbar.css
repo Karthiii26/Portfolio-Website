@@ -10,7 +10,6 @@
   left: 0;
   z-index: 999;
   background: linear-gradient(180deg, rgba(5, 11, 24, 0.55) 0%, rgba(5, 11, 24, 0.18) 70%, rgba(5, 11, 24, 0) 100%);
-  transform: translateZ(0);
   transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1), padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -43,11 +42,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  transform-origin: right center;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.navbar.nav-shrunk .nav-right {
+.navbar .weather-widget {
+  transform-origin: right center;
+}
+
+.navbar.nav-shrunk .weather-widget {
   transform: scale(0.88);
 }
 
@@ -179,6 +180,7 @@
   position: fixed;
   visibility: hidden;
   top: 60px;
+  left: 0;
   right: 0;
   width: 100%;
   height: auto;
@@ -188,12 +190,12 @@
   padding: 20px 0;
   border-radius: 0 0 8px 8px;
   border-bottom: 2px solid #3CE7FF;
-
+  z-index: 998;
 }
 
 .menu.active {
   visibility: visible;
-  animation: fadeUp 1s ease forwards;
+  animation: fadeUp 0.28s ease forwards;
 }
 
 .menu a {
@@ -290,13 +292,19 @@
 }
 
 @media (max-width: 780px) {
-  .navbar {
+  .navbar,
+  .navbar.nav-shrunk {
     height: 60px;
     padding: 0 20px;
     display: flex;
     justify-content: space-between;
     background: #050B18;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .navbar.nav-shrunk .logo,
+  .navbar.nav-shrunk .weather-widget {
+    transform: none;
   }
 
   .main-nav-container {
