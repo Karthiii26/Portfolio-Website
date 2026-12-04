@@ -60,38 +60,51 @@ async function fetchLeetCode() {
     const solvedEl = document.getElementById('leetcode-solved');
 
     const cached = getCachedPlatformData('leetcode_data');
-    if (cached) {
-        if (cached.totalSolved) animateTextValue(solvedEl, 0, cached.totalSolved, " Problems Solved");
-        if (cached.contestRating) animateValue(ratingEl, 0, Math.round(cached.contestRating));
+    if (cached && typeof cached.totalSolved === 'number') {
+        animateTextValue(solvedEl, 0, cached.totalSolved, " Problems Solved");
+        if (typeof cached.contestRating === 'number') {
+            animateValue(ratingEl, 0, Math.round(cached.contestRating));
+        }
         return;
     }
 
     isSyncing = true;
 
     try {
-        const profileRes = await fetch(`https://alfa-leetcode-api.onrender.com/userProfile/${username}`);
-        const profileData = await profileRes.json();
-        
-        let savedData = {};
-        
-        if (profileData && profileData.totalSolved) {
-            savedData.totalSolved = profileData.totalSolved;
-            animateTextValue(solvedEl, 0, profileData.totalSolved, " Problems Solved");
+        let totalSolved = null;
+        let contestRating = null;
+
+        try {
+            const response = await fetch(`/api/leetcode?username=${encodeURIComponent(username)}`);
+            if (!response.ok) throw new Error(`Primary LeetCode API returned ${response.status}`);
+            const data = await response.json();
+
+            if (data && typeof data.totalSolved === 'number') {
+                totalSolved = data.totalSolved;
+                contestRating = typeof data.contestRating === 'number' ? data.contestRating : null;
+            }
+        } catch (primaryError) {
+            const fallbackRes = await fetch(`https://leetcode-api-faisalshohag.vercel.app/${encodeURIComponent(username)}`);
+            if (!fallbackRes.ok) throw new Error(`Fallback LeetCode API returned ${fallbackRes.status}`);
+            const fallbackData = await fallbackRes.json();
+
+            if (fallbackData && typeof fallbackData.totalSolved === 'number') {
+                totalSolved = fallbackData.totalSolved;
+            }
         }
 
-        const contestRes = await fetch(`https://alfa-leetcode-api.onrender.com/${username}/contest`);
-        const contestData = await contestRes.json();
-
-        if (contestData && contestData.contestRating) {
-            savedData.contestRating = contestData.contestRating;
-            animateValue(ratingEl, 0, Math.round(contestData.contestRating));
-        } else {
-            savedData.contestRating = 1389;
-            animateValue(ratingEl, 0, 1389); 
+        if (typeof totalSolved !== 'number') {
+            throw new Error('Invalid LeetCode data');
         }
 
+        const savedData = {
+            totalSolved,
+            contestRating: typeof contestRating === 'number' ? contestRating : 1404
+        };
+
+        animateTextValue(solvedEl, 0, savedData.totalSolved, " Problems Solved");
+        animateValue(ratingEl, 0, Math.round(savedData.contestRating));
         setCachedPlatformData('leetcode_data', savedData);
-
     } catch (error) {
         animateValue(ratingEl, 0, 1408);
         animateTextValue(solvedEl, 0, 293, " Problems Solved");
