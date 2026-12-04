@@ -3,7 +3,7 @@ function toggleMenu() {
     if (menu) menu.classList.toggle('active');
 }
 
-const ASSET_VERSION = '26.8';
+const ASSET_VERSION = '27.0';
 
 const NAVBAR_HTML = `
 <header class="navbar">
@@ -231,7 +231,7 @@ const NAVBAR_HTML = `
         return promise;
     }
 
-    function swapPageStylesheets(doc) {
+    function swapPageStylesheets(doc, isCurrentNav) {
         const oldLinks = Array.from(document.querySelectorAll('head link[data-spa-page-css="true"]'));
         const nextHrefs = Array.from(doc.querySelectorAll('head link[rel="stylesheet"]'))
             .filter(isPageStylesheet)
@@ -241,24 +241,30 @@ const NAVBAR_HTML = `
         const sameCss = nextHrefs.length === oldHrefs.length &&
             nextHrefs.every((h, idx) => h === oldHrefs[idx]);
 
-        if (sameCss) return Promise.resolve();
+        if (sameCss) return Promise.resolve(true);
 
         const navbarCssLink = document.querySelector('head link[rel="stylesheet"][href*="navbar.css"]');
+        const newLinks = [];
 
         const loadPromises = nextHrefs.map(href => new Promise(resolve => {
             const link = document.createElement('link');
             link.rel = 'stylesheet';
             link.href = href;
             link.setAttribute('data-spa-page-css', 'true');
+            newLinks.push(link);
+
             let done = false;
-            const finish = () => {
+            let timer = null;
+            const finish = (ok) => {
                 if (done) return;
                 done = true;
-                resolve();
+                if (timer) clearTimeout(timer);
+                resolve(ok);
             };
-            link.addEventListener('load', finish, { once: true });
-            link.addEventListener('error', finish, { once: true });
-            setTimeout(finish, 800);
+            link.addEventListener('load', () => finish(true), { once: true });
+            link.addEventListener('error', () => finish(false), { once: true });
+            timer = setTimeout(() => finish(Boolean(link.sheet)), 12000);
+
             if (navbarCssLink && navbarCssLink.parentNode === document.head) {
                 document.head.insertBefore(link, navbarCssLink);
             } else {
@@ -266,8 +272,14 @@ const NAVBAR_HTML = `
             }
         }));
 
-        return Promise.all(loadPromises).then(() => {
+        return Promise.all(loadPromises).then((results) => {
+            const allOk = results.every(Boolean);
+            if (!isCurrentNav() || !allOk) {
+                newLinks.forEach(l => l.remove());
+                return false;
+            }
             oldLinks.forEach(old => old.remove());
+            return true;
         });
     }
 
@@ -335,9 +347,23 @@ const NAVBAR_HTML = `
         }
 
         const parsed = new DOMParser().parseFromString(html, 'text/html');
-        await swapPageStylesheets(parsed);
+        const cssOk = await swapPageStylesheets(parsed, () => navId === activeNavId);
 
         if (navId !== activeNavId) return;
+
+        if (!cssOk) {
+            finishProgress();
+            if (navigator.onLine) {
+                window.location.href = url.href;
+            } else {
+                const prevActive = syncActiveLinks(currentPageName);
+                if (prevActive) positionPill(prevActive, true);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Offline or slow connection — staying on current page', 3000);
+                }
+            }
+            return;
+        }
 
         runSpaCleanups();
 
@@ -463,6 +489,11 @@ const NAVBAR_HTML = `
                 if (currentActive) positionPill(currentActive, false);
             });
         }
+
+        window.addEventListener('load', () => {
+            const currentActive = document.querySelector('#navbar nav a.active');
+            if (currentActive) positionPill(currentActive, false);
+        }, { once: true });
 
         window.addEventListener('resize', () => {
             const currentActive = document.querySelector('#navbar nav a.active');
