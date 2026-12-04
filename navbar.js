@@ -3,7 +3,7 @@ function toggleMenu() {
     if (menu) menu.classList.toggle('active');
 }
 
-const ASSET_VERSION = '28.0';
+const ASSET_VERSION = '29.0';
 
 const NAVBAR_HTML = `
 <header class="navbar">
