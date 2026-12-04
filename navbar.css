@@ -62,6 +62,7 @@
 
 .navbar .weather-widget {
   transform-origin: right center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .navbar.nav-shrunk .weather-widget {
@@ -73,8 +74,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px;
+  gap: 8px;
+  padding: 6px 12px;
   border-radius: 9999px;
   background: linear-gradient(
     180deg,
@@ -92,7 +93,24 @@
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   transform-origin: center center;
   will-change: transform;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.navbar nav::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    rgba(255, 255, 255, 0.24) 45%,
+    rgba(60, 231, 255, 0.22) 55%,
+    transparent 85%
+  );
+  transform: translateX(-120%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .navbar.nav-shrunk nav {
@@ -105,9 +123,10 @@
 
 .nav-pill {
   position: absolute;
-  top: 5px;
-  bottom: 5px;
+  top: 6px;
+  bottom: 6px;
   left: 0;
+  right: auto;
   border-radius: 9999px;
   background: linear-gradient(
     180deg,
@@ -124,16 +143,19 @@
   z-index: 0;
   opacity: 0;
   pointer-events: none;
+  transform: scale(0.86);
   transform-origin: center center;
-  will-change: transform, width;
+  will-change: left, right, opacity, transform;
   transition:
-    transform 0.36s cubic-bezier(0.22, 1.22, 0.36, 1),
-    width 0.36s cubic-bezier(0.22, 1.22, 0.36, 1),
-    opacity 0.15s ease;
+    left 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    right 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease,
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-pill.ready {
   opacity: 1;
+  transform: scale(1);
 }
 
 .navbar nav a {
@@ -141,12 +163,16 @@
   font-size: 14.5px;
   font-weight: 500;
   color: rgba(241, 245, 249, 0.72);
-  padding: 8px 16px;
+  padding: 9px 21px;
   border-radius: 9999px;
   position: relative;
   z-index: 1;
+  flex-shrink: 0;
   white-space: nowrap;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition:
+    color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.32s ease,
+    text-shadow 0.38s ease;
 }
 
 .navbar nav a:hover:not(.active) {
@@ -160,15 +186,122 @@
   text-shadow: 0 0 0.65px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
+/* Home Page Startup Liquid Navbar Intro */
+.navbar.is-liquid-intro .logo {
+  opacity: 0;
+  transform: translate3d(-22px, -24px, 0) scale(0.92);
+  filter: blur(6px);
+}
+
+.navbar.is-liquid-intro .nav-right {
+  opacity: 0;
+  transform: translate3d(22px, -24px, 0) scale(0.92);
+  filter: blur(6px);
+}
+
+.navbar.is-liquid-intro nav {
+  width: var(--intro-nav-start-width, 84px);
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, -44px, 0) scale(0.86, 1.16);
+  filter: blur(4px);
+}
+
+.navbar.is-liquid-intro nav a {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.94);
+  filter: blur(5px);
+}
+
+.navbar.is-liquid-intro-active .logo {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.24s,
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.24s,
+    filter 0.72s ease 0.24s;
+}
+
+.navbar.is-liquid-intro-active .nav-right {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.28s,
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.28s,
+    filter 0.72s ease 0.28s;
+}
+
+.navbar.is-liquid-intro-active nav {
+  width: var(--intro-nav-target-width, auto);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1, 1);
+  filter: blur(0);
+  transition:
+    width 0.86s cubic-bezier(0.25, 0.9, 0.25, 1) 0.14s,
+    opacity 0.26s ease 0.02s,
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.02s,
+    filter 0.38s ease 0.02s,
+    box-shadow 0.85s ease 0.02s;
+}
+
+.navbar.is-liquid-intro-active nav::after {
+  animation: navLiquidSheen 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+
+@keyframes navLiquidSheen {
+  0% { transform: translateX(-120%); opacity: 0; }
+  25% { opacity: 1; }
+  80% { opacity: 0.7; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+
+.navbar.is-liquid-intro-active nav a {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition-property: opacity, transform, filter, color, background-color, text-shadow;
+  transition-duration: 0.52s, 0.62s, 0.52s, 0.38s, 0.32s, 0.38s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navbar.is-liquid-intro-active nav a:nth-of-type(4) {
+  transition-delay: 0.26s, 0.26s, 0.26s, 0s, 0s, 0s;
+}
+
+.navbar.is-liquid-intro-active nav a:nth-of-type(3),
+.navbar.is-liquid-intro-active nav a:nth-of-type(5) {
+  transition-delay: 0.36s, 0.36s, 0.36s, 0s, 0s, 0s;
+}
+
+.navbar.is-liquid-intro-active nav a:nth-of-type(2),
+.navbar.is-liquid-intro-active nav a:nth-of-type(6) {
+  transition-delay: 0.46s, 0.46s, 0.46s, 0s, 0s, 0s;
+}
+
+.navbar.is-liquid-intro-active nav a:nth-of-type(1),
+.navbar.is-liquid-intro-active nav a:nth-of-type(7) {
+  transition-delay: 0.56s, 0.56s, 0.56s, 0s, 0s, 0s;
+}
+
 #spa-content {
   display: flex;
   flex-direction: column;
   flex: 1;
   width: 100%;
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#spa-content.spa-leaving {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
 }
 
 #spa-content.spa-entering {
-  animation: spaEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: spaEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes spaEnter {
@@ -279,31 +412,63 @@
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .navbar {
-    padding: 0 24px;
+    padding: 0 28px;
   }
 
   .navbar nav {
-    gap: 2px;
+    gap: 4px;
+    padding: 5px 8px;
+  }
+
+  .nav-pill {
+    top: 5px;
+    bottom: 5px;
   }
 
   .navbar nav a {
-    font-size: 13px;
-    padding: 7px 11px;
+    font-size: 13.5px;
+    padding: 8px 14px;
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .navbar {
     padding: 0 18px;
     display: flex;
     justify-content: space-between;
   }
 
+  .navbar nav {
+    gap: 2px;
+    padding: 5px 6px;
+  }
+
   .navbar nav a {
     font-size: 12.5px;
-    padding: 6px 9px;
+    padding: 6px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill,
+  .navbar nav,
+  .navbar nav a,
+  #spa-content {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .navbar.is-liquid-intro .logo,
+  .navbar.is-liquid-intro .nav-right,
+  .navbar.is-liquid-intro nav,
+  .navbar.is-liquid-intro nav a {
+    transition: none !important;
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
 }
 

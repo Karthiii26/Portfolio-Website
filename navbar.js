@@ -3,7 +3,7 @@ function toggleMenu() {
     if (menu) menu.classList.toggle('active');
 }
 
-const ASSET_VERSION = '27.0';
+const ASSET_VERSION = '28.0';
 
 const NAVBAR_HTML = `
 <header class="navbar">
@@ -54,6 +54,8 @@ const NAVBAR_HTML = `
     let scrollTicking = false;
     let progressEl = null;
     let progressTimer = null;
+    let isLiquidIntroActive = false;
+    let cancelLiquidIntroFn = null;
 
     function getProgressBar() {
         if (!progressEl) {
@@ -114,28 +116,65 @@ const NAVBAR_HTML = `
         return true;
     }
 
+    function measureNaturalNavWidth(nav) {
+        if (!nav) return 0;
+        const cs = getComputedStyle(nav);
+        const padH = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        const borderH = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+        const gap = parseFloat(cs.columnGap || cs.gap) || 0;
+        const links = Array.from(nav.querySelectorAll('a'));
+        const linksW = links.reduce((sum, a) => sum + a.offsetWidth, 0);
+        const gapsW = Math.max(0, links.length - 1) * gap;
+        return Math.ceil(padH + borderH + linksW + gapsW) + 2;
+    }
+
     function positionPill(targetLink, animate = true) {
         const nav = document.querySelector('#navbar nav');
         const pill = nav ? nav.querySelector('.nav-pill') : null;
         if (!nav || !pill || !targetLink) return;
         if (window.innerWidth <= 780 || nav.offsetParent === null) return;
 
+        const navWidth = nav.clientWidth;
         const toLeft = targetLink.offsetLeft;
         const toWidth = targetLink.offsetWidth;
+        const toRight = Math.max(0, navWidth - (toLeft + toWidth));
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         if (!animate || reducedMotion) {
             pill.style.transition = 'none';
-            pill.style.width = `${toWidth}px`;
-            pill.style.transform = `translate3d(${toLeft}px, 0, 0)`;
+            pill.style.left = `${toLeft}px`;
+            pill.style.right = `${toRight}px`;
             pill.classList.add('ready');
             void pill.offsetWidth;
             pill.style.transition = '';
             return;
         }
 
-        pill.style.width = `${toWidth}px`;
-        pill.style.transform = `translate3d(${toLeft}px, 0, 0)`;
+        const hasPositionedLeft = pill.style.left !== '';
+        const fromLeft = hasPositionedLeft ? pill.offsetLeft : toLeft;
+        const movingRight = toLeft > fromLeft + 1;
+        const movingLeft = toLeft < fromLeft - 1;
+
+        if (movingRight) {
+            pill.style.transition = [
+                'right 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0s',
+                'left 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.06s',
+                'opacity 0.38s ease 0s',
+                'transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0s'
+            ].join(', ');
+        } else if (movingLeft) {
+            pill.style.transition = [
+                'left 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0s',
+                'right 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.06s',
+                'opacity 0.38s ease 0s',
+                'transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0s'
+            ].join(', ');
+        } else {
+            pill.style.transition = '';
+        }
+
+        pill.style.left = `${toLeft}px`;
+        pill.style.right = `${toRight}px`;
         pill.classList.add('ready');
     }
 
@@ -319,28 +358,43 @@ const NAVBAR_HTML = `
         const menu = document.querySelector('.menu');
         if (menu) menu.classList.remove('active');
 
-        const navId = ++activeNavId;
+        if (isLiquidIntroActive && typeof cancelLiquidIntroFn === 'function') {
+            cancelLiquidIntroFn(false);
+        }
+
+        const spaContent = wrapInitialSpaContent();
 
         if (targetName === currentPageName && url.hash === '') {
-            if (window.scrollY > 20) {
+            if (spaContent.classList.contains('spa-leaving')) {
+                ++activeNavId;
+                spaContent.classList.remove('spa-leaving');
+                finishProgress();
+                const currentActive = syncActiveLinks(currentPageName);
+                if (currentActive) positionPill(currentActive, true);
+            } else if (window.scrollY > 20) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
             return;
         }
+
+        const navId = ++activeNavId;
 
         const activeLink = syncActiveLinks(targetName);
         if (activeLink) {
             positionPill(activeLink, true);
         }
 
-        const spaContent = wrapInitialSpaContent();
+        spaContent.classList.remove('spa-entering');
+        spaContent.classList.add('spa-leaving');
         startProgressDelayed();
 
-        const html = await prefetchPage(url.href);
+        const waitFade = new Promise(resolve => setTimeout(resolve, 210));
+        const [html] = await Promise.all([prefetchPage(url.href), waitFade]);
 
         if (navId !== activeNavId) return;
 
         if (!html) {
+            spaContent.classList.remove('spa-leaving');
             finishProgress();
             window.location.href = url.href;
             return;
@@ -352,6 +406,7 @@ const NAVBAR_HTML = `
         if (navId !== activeNavId) return;
 
         if (!cssOk) {
+            spaContent.classList.remove('spa-leaving');
             finishProgress();
             if (navigator.onLine) {
                 window.location.href = url.href;
@@ -373,7 +428,7 @@ const NAVBAR_HTML = `
         const header = document.querySelector('#navbar .navbar');
         if (header) header.classList.remove('nav-shrunk');
 
-        spaContent.classList.remove('spa-entering');
+        spaContent.classList.remove('spa-leaving', 'spa-entering');
         spaContent.innerHTML = '';
         const skipIds = new Set(['loader', 'navbar', 'weather-script']);
         for (const node of Array.from(parsed.body.childNodes)) {
@@ -468,6 +523,83 @@ const NAVBAR_HTML = `
         }
     }
 
+    function runHomeLiquidIntro(header, activeLink) {
+        const nav = header ? header.querySelector('nav') : null;
+        const pill = nav ? nav.querySelector('.nav-pill') : null;
+        const isDesktop = window.innerWidth > 780 && nav && nav.offsetParent !== null;
+
+        let pillTimer = null;
+        let cleanupTimer = null;
+        let raf1 = 0;
+        let raf2 = 0;
+
+        isLiquidIntroActive = true;
+
+        if (isDesktop) {
+            const fullNavWidth = Math.ceil(nav.getBoundingClientRect().width) + 2;
+            nav.style.setProperty('--intro-nav-target-width', `${fullNavWidth}px`);
+        }
+
+        header.classList.add('is-liquid-intro');
+        void header.offsetWidth;
+
+        const finishIntroClasses = () => {
+            header.classList.remove('is-liquid-intro', 'is-liquid-intro-active');
+            if (nav) {
+                nav.style.removeProperty('--intro-nav-target-width');
+            }
+            isLiquidIntroActive = false;
+            cancelLiquidIntroFn = null;
+        };
+
+        cancelLiquidIntroFn = (snapToActive = true) => {
+            if (raf1) cancelAnimationFrame(raf1);
+            if (raf2) cancelAnimationFrame(raf2);
+            clearTimeout(pillTimer);
+            clearTimeout(cleanupTimer);
+            finishIntroClasses();
+            const currentActive = document.querySelector('#navbar nav a.active') || activeLink;
+            if (currentActive && (snapToActive || !pill || !pill.classList.contains('ready'))) {
+                positionPill(currentActive, false);
+            }
+        };
+
+        raf1 = requestAnimationFrame(() => {
+            raf2 = requestAnimationFrame(() => {
+                if (!isLiquidIntroActive) return;
+                header.classList.add('is-liquid-intro-active');
+            });
+        });
+
+        pillTimer = setTimeout(() => {
+            if (!isLiquidIntroActive || !nav || !pill || !activeLink) return;
+            if (window.innerWidth <= 780 || nav.offsetParent === null) return;
+
+            const links = nav.querySelectorAll('a');
+            const seedLink = links[2] || activeLink;
+            if (seedLink && seedLink !== activeLink) {
+                const navW = nav.clientWidth;
+                const sLeft = seedLink.offsetLeft;
+                const sRight = Math.max(0, navW - (sLeft + seedLink.offsetWidth));
+                pill.style.transition = 'none';
+                pill.style.left = `${sLeft}px`;
+                pill.style.right = `${sRight}px`;
+                void pill.offsetWidth;
+                pill.style.transition = '';
+            }
+            positionPill(activeLink, true);
+        }, 980);
+
+        cleanupTimer = setTimeout(() => {
+            if (!isLiquidIntroActive) return;
+            finishIntroClasses();
+            const currentActive = document.querySelector('#navbar nav a.active') || activeLink;
+            if (currentActive) {
+                positionPill(currentActive, false);
+            }
+        }, 1820);
+    }
+
     function loadNavbar() {
         const navContainer = document.getElementById('navbar');
         if (!navContainer) return;
@@ -477,7 +609,12 @@ const NAVBAR_HTML = `
 
         currentPageName = normalizePageName(location.pathname);
         const activeLink = syncActiveLinks(currentPageName);
-        if (activeLink) {
+        const header = navContainer.querySelector('.navbar');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (currentPageName === 'index' && header && !reducedMotion) {
+            runHomeLiquidIntro(header, activeLink);
+        } else if (activeLink) {
             positionPill(activeLink, false);
         }
 
@@ -485,17 +622,31 @@ const NAVBAR_HTML = `
 
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(() => {
+                const nav = document.querySelector('#navbar nav');
+                if (isLiquidIntroActive) {
+                    if (nav && window.innerWidth > 780 && nav.offsetParent !== null) {
+                        const updatedWidth = measureNaturalNavWidth(nav);
+                        if (updatedWidth > 0) {
+                            nav.style.setProperty('--intro-nav-target-width', `${updatedWidth}px`);
+                        }
+                    }
+                    return;
+                }
                 const currentActive = document.querySelector('#navbar nav a.active');
                 if (currentActive) positionPill(currentActive, false);
             });
         }
 
         window.addEventListener('load', () => {
+            if (isLiquidIntroActive) return;
             const currentActive = document.querySelector('#navbar nav a.active');
             if (currentActive) positionPill(currentActive, false);
         }, { once: true });
 
         window.addEventListener('resize', () => {
+            if (isLiquidIntroActive && typeof cancelLiquidIntroFn === 'function') {
+                cancelLiquidIntroFn(true);
+            }
             const currentActive = document.querySelector('#navbar nav a.active');
             if (currentActive) positionPill(currentActive, false);
         });
