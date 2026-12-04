@@ -9,51 +9,51 @@
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="projects.css?v=1.2">
-  <link rel="stylesheet" href="navbar.css">
-  <script src="navbar.js" defer></script>
+  <link rel="stylesheet" href="navbar.css?v=26.8">
+  <script src="navbar.js?v=26.8" defer></script>
   <link rel="icon" type="image/png" href="photos/favicon.png">
 
 </head>
 
 <body>
-  <div class="loader-wrapper" id="loader">
-    <div class="loader"></div>
-  </div>
   <div id="navbar"></div>
   <script>
-    function initScrollReveal() {
-      const revealElements = document.querySelectorAll('.project-card, .github');
+    (() => {
+      function initScrollReveal() {
+        const revealElements = document.querySelectorAll('.project-card, .github');
 
-      const observer = new IntersectionObserver((entries, obs) => {
-        entries.forEach((entry, index) => {
-          if (entry.isIntersecting) {
-            // Subtle stagger if multiple cards become visible in the same batch
-            setTimeout(() => {
-              entry.target.classList.add('visible');
-            }, index * 90);
-            obs.unobserve(entry.target);
-          }
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+              setTimeout(() => {
+                entry.target.classList.add('visible');
+              }, index * 50);
+              obs.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.08,
+          rootMargin: '0px 0px -20px 0px'
         });
-      }, {
-        threshold: 0.12,
-        rootMargin: '0px 0px -30px 0px'
-      });
 
-      revealElements.forEach(el => observer.observe(el));
-    }
+        revealElements.forEach(el => observer.observe(el));
 
-    window.addEventListener('load', () => {
-      const loader = document.getElementById('loader');
-      setTimeout(() => {
-        if (loader) {
-          loader.classList.add('fade-out');
+        if (typeof window.__spaRegisterCleanup === 'function') {
+          window.__spaRegisterCleanup(() => observer.disconnect());
         }
-        setTimeout(() => {
-          document.body.classList.add('page-ready');
-          initScrollReveal();
-        }, 650);
-      }, 700);
-    });
+      }
+
+      function revealPage() {
+        document.body.classList.add('page-ready');
+        initScrollReveal();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', revealPage, { once: true });
+      } else {
+        requestAnimationFrame(revealPage);
+      }
+    })();
   </script>
   <div class="top">
     <h1>My Projects</h1>
@@ -290,29 +290,33 @@
 
 
   <script>
-    function openVideo(src) {
-      const modal = document.getElementById("videoModal");
-      const video = document.getElementById("demoVideo");
-      const source = video.querySelector("source");
+    (() => {
+      window.openVideo = function openVideo(src) {
+        const modal = document.getElementById("videoModal");
+        const video = document.getElementById("demoVideo");
+        if (!modal || !video) return;
+        const source = video.querySelector("source");
 
-      source.src = src;
-      video.load();
+        source.src = src;
+        video.load();
 
-      modal.style.display = "flex";
-      setTimeout(() => modal.classList.add("show"), 10);
-      video.currentTime = 0;
-      video.play();
-    }
+        modal.style.display = "flex";
+        setTimeout(() => modal.classList.add("show"), 10);
+        video.currentTime = 0;
+        video.play();
+      };
 
-    function closeVideo() {
-      const modal = document.getElementById("videoModal");
-      const video = document.getElementById("demoVideo");
-      modal.classList.remove("show");
-      setTimeout(() => {
-        modal.style.display = "none";
-        video.pause();
-      }, 400);
-    }
+      window.closeVideo = function closeVideo() {
+        const modal = document.getElementById("videoModal");
+        const video = document.getElementById("demoVideo");
+        if (!modal || !video) return;
+        modal.classList.remove("show");
+        setTimeout(() => {
+          modal.style.display = "none";
+          video.pause();
+        }, 400);
+      };
+    })();
   </script>
 </body>
 

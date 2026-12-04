@@ -9,25 +9,13 @@
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="globeperspectives.css">
-    <link rel="stylesheet" href="navbar.css">
-    <script src="navbar.js" defer></script>
+    <link rel="stylesheet" href="navbar.css?v=26.8">
+    <script src="navbar.js?v=26.8" defer></script>
     <link rel="icon" type="image/png" href="photos/favicon.png">
 </head>
 
-<body>
-    <div class="loader-wrapper" id="loader">
-        <div class="loader"></div>
-    </div>
+<body class="loaded">
     <div id="navbar"></div>
-    <script>
-        window.addEventListener('load', () => {
-            const loader = document.getElementById('loader');
-            setTimeout(() => {
-                loader.classList.add('fade-out');
-                document.body.classList.add('loaded');
-            }, 1500);
-        });
-    </script>
 
     <div class="top">
         <h1>Perspectives</h1>
@@ -280,59 +268,76 @@
     </footer>
 
     <script>
-        const slides = document.querySelectorAll('.carousel-slide');
-        const dots = document.querySelectorAll('.carousel-dot');
-        let currentSlide = 0;
-        const slideInterval = 4000;
+        (() => {
+            const slides = document.querySelectorAll('.carousel-slide');
+            const dots = document.querySelectorAll('.carousel-dot');
+            let currentSlide = 0;
+            const slideInterval = 4000;
 
-        function showSlide(index) {
-            if (!slides[index]) return;
-            slides.forEach(s => s.classList.remove('active'));
-            dots.forEach(d => d.classList.remove('active'));
+            function showSlide(index) {
+                if (!slides[index]) return;
+                slides.forEach(s => s.classList.remove('active'));
+                dots.forEach(d => d.classList.remove('active'));
 
-            slides[index].classList.add('active');
-            dots[index].classList.add('active');
-            currentSlide = index;
-        }
+                slides[index].classList.add('active');
+                if (dots[index]) dots[index].classList.add('active');
+                currentSlide = index;
+            }
 
-        function nextSlide() {
-            let next = (currentSlide + 1) % slides.length;
-            showSlide(next);
-        }
+            function nextSlide() {
+                if (slides.length === 0) return;
+                let next = (currentSlide + 1) % slides.length;
+                showSlide(next);
+            }
 
-        let scrollInterval = setInterval(nextSlide, slideInterval);
-        dots.forEach(dot => {
-            dot.addEventListener('click', () => {
-                clearInterval(scrollInterval);
-                showSlide(parseInt(dot.dataset.index));
-                scrollInterval = setInterval(nextSlide, slideInterval);
+            let scrollInterval = slides.length > 0 ? setInterval(nextSlide, slideInterval) : null;
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    if (scrollInterval) clearInterval(scrollInterval);
+                    showSlide(parseInt(dot.dataset.index));
+                    scrollInterval = setInterval(nextSlide, slideInterval);
+                });
             });
-        });
-        const carouselContainer = document.getElementById('uae-carousel');
-        if (carouselContainer) {
-            carouselContainer.addEventListener('mouseenter', () => clearInterval(scrollInterval));
-            carouselContainer.addEventListener('mouseleave', () => {
-                clearInterval(scrollInterval);
-                scrollInterval = setInterval(nextSlide, slideInterval);
-            });
-        }
+            const carouselContainer = document.getElementById('uae-carousel');
+            if (carouselContainer) {
+                carouselContainer.addEventListener('mouseenter', () => {
+                    if (scrollInterval) clearInterval(scrollInterval);
+                });
+                carouselContainer.addEventListener('mouseleave', () => {
+                    if (scrollInterval) clearInterval(scrollInterval);
+                    scrollInterval = setInterval(nextSlide, slideInterval);
+                });
+            }
 
-        function openLightbox(src) {
-            const lightbox = document.getElementById('lightbox');
-            const lightboxImg = document.getElementById('lightbox-img');
-            lightboxImg.src = src;
-            lightbox.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
+            window.openLightbox = function openLightbox(src) {
+                const lightbox = document.getElementById('lightbox');
+                const lightboxImg = document.getElementById('lightbox-img');
+                if (!lightbox || !lightboxImg) return;
+                lightboxImg.src = src;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            };
 
-        function closeLightbox() {
-            const lightbox = document.getElementById('lightbox');
-            lightbox.classList.remove('active');
-            document.body.style.overflow = 'auto';
-        }
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeLightbox();
-        });
+            window.closeLightbox = function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                if (!lightbox) return;
+                lightbox.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            };
+
+            const onKeyDown = (e) => {
+                if (e.key === 'Escape') window.closeLightbox();
+            };
+            document.addEventListener('keydown', onKeyDown);
+
+            if (typeof window.__spaRegisterCleanup === 'function') {
+                window.__spaRegisterCleanup(() => {
+                    if (scrollInterval) clearInterval(scrollInterval);
+                    document.removeEventListener('keydown', onKeyDown);
+                    document.body.style.overflow = '';
+                });
+            }
+        })();
     </script>
 </body>
 

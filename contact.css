@@ -277,21 +277,21 @@ footer {
 }
 
 .left {
-  animation: toright 1s ease forwards;
+  animation: toright 0.55s ease forwards;
 }
 
 .contact {
-  animation: toleft 1s ease forwards;
-  animation-delay: 0.2s;
+  animation: toleft 0.55s ease forwards;
+  animation-delay: 0.08s;
 }
 
 .textbox {
-  animation: toleft 1s ease forwards;
-  animation-delay: 0.4s;
+  animation: toleft 0.55s ease forwards;
+  animation-delay: 0.14s;
 }
 
 .top {
-  animation: fadedown 1s ease forwards;
+  animation: fadedown 0.5s ease forwards;
 }
 
 @media (max-width: 1200px) {

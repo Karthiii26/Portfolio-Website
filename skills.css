@@ -78,12 +78,12 @@ body {
 /* Card entrance animation on page load */
 .prog, .frontend, .backend, .learning {
   opacity: 0;
-  animation: cardFadeUp 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: cardFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.prog      { animation-delay: 1.0s; }
-.frontend  { animation-delay: 1.15s; }
-.backend   { animation-delay: 1.3s; }
-.learning  { animation-delay: 1.45s; }
+.prog      { animation-delay: 0.04s; }
+.frontend  { animation-delay: 0.1s; }
+.backend   { animation-delay: 0.16s; }
+.learning  { animation-delay: 0.22s; }
 
 @keyframes cardFadeUp {
   from { opacity: 0; transform: translateY(32px) scale(0.97); }

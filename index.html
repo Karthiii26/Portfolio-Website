@@ -9,9 +9,9 @@
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="index.css">
-  <link rel="stylesheet" href="navbar.css">
+  <link rel="stylesheet" href="navbar.css?v=26.8">
   <link rel="stylesheet" href="weather.css">
-  <script src="navbar.js" defer></script>
+  <script src="navbar.js?v=26.8" defer></script>
   <link rel="icon" type="image/png" href="photos/favicon.png">
 
   <meta name="google-site-verification" content="ti0K1GmdA-eVPw1O3JYrnHdjSoNVHqTH-rC1WJzGFtI" />
@@ -19,17 +19,7 @@
 </head>
 
 <body>
-  <div class="loader-wrapper" id="loader">
-    <div class="loader"></div>
-  </div>
-
   <div id="navbar"></div>
-  <script>
-    window.addEventListener('load', () => {
-      const loader = document.getElementById('loader');
-      loader.classList.add('fade-out');
-    });
-  </script>
 
   <section id="home" class="hero">
     <h4><span class="wave">👋</span> <span id="greeting-text">Welcome to my portfolio</span></h4>
@@ -68,10 +58,10 @@
   </footer>
 
   <script>
-    function setDynamicGreeting() {
+    window.setDynamicGreeting = function setDynamicGreeting() {
       const hour = new Date().getHours();
       const greetingElement = document.getElementById('greeting-text');
-      
+
       if (!greetingElement) return;
 
       if (hour >= 5 && hour < 12) {
@@ -85,19 +75,28 @@
       }
 
       greetingElement.style.transition = "opacity 0.6s ease";
-      
-      setTimeout(() => {
-        greetingElement.style.opacity = "0"; 
-        
-        setTimeout(() => {
-          greetingElement.innerText = "Welcome to my portfolio"; 
-          greetingElement.style.opacity = "1"; 
-        }, 600); 
-        
+
+      let t2 = null;
+      const t1 = setTimeout(() => {
+        if (!document.body.contains(greetingElement)) return;
+        greetingElement.style.opacity = "0";
+
+        t2 = setTimeout(() => {
+          if (!document.body.contains(greetingElement)) return;
+          greetingElement.innerText = "Welcome to my portfolio";
+          greetingElement.style.opacity = "1";
+        }, 600);
       }, 2500);
-    }
-    
-    setDynamicGreeting();
+
+      if (typeof window.__spaRegisterCleanup === 'function') {
+        window.__spaRegisterCleanup(() => {
+          clearTimeout(t1);
+          if (t2) clearTimeout(t2);
+        });
+      }
+    };
+
+    window.setDynamicGreeting();
   </script>
 </body>
 

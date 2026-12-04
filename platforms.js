@@ -1,15 +1,23 @@
-document.addEventListener('DOMContentLoaded', () => {
-    fetchLeetCode();
-    fetchCodeChef();
-    fetchCodeforces();
-});
-
+(() => {
 let isSyncing = false;
 const PLATFORM_CACHE_TTL = 6 * 60 * 60 * 1000;
 
-window.addEventListener('load', () => {
-    setTimeout(checkAndShowToast, 1200);
-});
+function initPlatformsPage() {
+    if (!document.getElementById('leetcode-rating')) return;
+    isSyncing = false;
+    fetchLeetCode();
+    fetchCodeChef();
+    fetchCodeforces();
+    setTimeout(checkAndShowToast, 600);
+}
+
+window.initPlatformsPage = initPlatformsPage;
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPlatformsPage);
+} else {
+    initPlatformsPage();
+}
 
 function checkAndShowToast() {
     const hasBeenShown = sessionStorage.getItem('platforms_toast_shown');
@@ -216,3 +224,4 @@ function animateTextValue(obj, start, end, suffix, duration = 1200) {
     };
     window.requestAnimationFrame(step);
 }
+})();

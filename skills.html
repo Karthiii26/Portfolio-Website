@@ -9,25 +9,14 @@
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="skills.css?v=1.3">
-  <link rel="stylesheet" href="navbar.css">
-  <script src="navbar.js" defer></script>
+  <link rel="stylesheet" href="navbar.css?v=26.8">
+  <script src="navbar.js?v=26.8" defer></script>
   <link rel="icon" type="image/png" href="photos/favicon.png">
 
 </head>
 
 <body>
-  <div class="loader-wrapper" id="loader">
-    <div class="loader"></div>
-  </div>
   <div id="navbar"></div>
-  <script>
-    window.addEventListener('load', () => {
-      const loader = document.getElementById('loader');
-      setTimeout(() => {
-        loader.classList.add('fade-out');
-      }, 700);
-    });
-  </script>
 
   <div class="top">
     <h1>My Skills</h1>
@@ -109,18 +98,24 @@
   </footer>
 
   <script>
-    const reveals = document.querySelectorAll(".reveal");
+    (() => {
+      const reveals = document.querySelectorAll(".reveal");
 
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("show");
-          observer.unobserve(entry.target); // remove to replay animation on scroll
-        }
-      });
-    }, { threshold: 0.2 });
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
 
-    reveals.forEach(el => observer.observe(el));
+      reveals.forEach(el => observer.observe(el));
+
+      if (typeof window.__spaRegisterCleanup === 'function') {
+        window.__spaRegisterCleanup(() => observer.disconnect());
+      }
+    })();
   </script>
 
 

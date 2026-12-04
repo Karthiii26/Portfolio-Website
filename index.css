@@ -157,16 +157,16 @@ h1 .name {
 
 .hero h4, .hero h1, .hero p, .hero-buttons, .findme {
   opacity: 0;
-  transform: translateY(20px);
-  animation: fadeUp 1s ease forwards;
+  transform: translateY(18px);
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.hero h4 { animation-delay: .2s; }
-.hero h1 { animation-delay: .4s; }
-.hero p { animation-delay: .6s; }
-.hero-buttons { animation-delay: .8s; }
-.findme { animation-delay: 1s; }
-footer { animation-delay: 1.2s; }
+.hero h4 { animation-delay: 0.04s; }
+.hero h1 { animation-delay: 0.1s; }
+.hero p { animation-delay: 0.16s; }
+.hero-buttons { animation-delay: 0.22s; }
+.findme { animation-delay: 0.28s; }
+footer { animation-delay: 0.3s; }
 
 @keyframes fadeUp {
   0% { opacity: 0; transform: translateY(20px); }

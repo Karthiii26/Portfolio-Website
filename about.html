@@ -9,26 +9,14 @@
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="about.css?v=1.1">
-    <link rel="stylesheet" href="navbar.css">
-    <script src="navbar.js" defer></script>
+    <link rel="stylesheet" href="navbar.css?v=26.8">
+    <script src="navbar.js?v=26.8" defer></script>
     <link rel="icon" type="image/png" href="photos/favicon.png">
   
 </head>
 
 <body>
-    <div class="loader-wrapper" id="loader">
-        <div class="loader"></div>
-    </div>
     <div id="navbar"></div>
-    <script>
-        // Hide loader after a short delay to ensure animation is visible
-        window.addEventListener('load', () => {
-            const loader = document.getElementById('loader');
-            setTimeout(() => {
-                loader.classList.add('fade-out');
-            }, 700);
-        });
-    </script>
 
 
     <div class="container">
@@ -269,67 +257,79 @@
     </div>
 
     <script>
-        function openModal(id) {
-            const modal = document.getElementById(id);
-            if (modal) {
+        (() => {
+            window.openModal = function openModal(id) {
+                const modal = document.getElementById(id);
+                if (modal) {
+                    modal.style.display = 'flex';
+                    setTimeout(() => modal.classList.add('show'), 10);
+                    document.body.style.overflow = 'hidden';
+                }
+            };
+
+            window.closeModal = function closeModal(id) {
+                const modal = document.getElementById(id);
+                if (modal) {
+                    modal.classList.remove('show');
+                    setTimeout(() => {
+                        modal.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }, 300);
+                }
+            };
+
+            window.closeModalOnBackdrop = function closeModalOnBackdrop(event, id) {
+                if (event.target.id === id) {
+                    window.closeModal(id);
+                }
+            };
+
+            window.openMediaViewer = function openMediaViewer(type, src) {
+                const modal = document.getElementById('mediaViewerModal');
+                const body = document.getElementById('mediaViewerBody');
+                if (!modal || !body) return;
+                if (type === 'image') {
+                    body.innerHTML = `<img src="${src}" class="full-media-img" alt="Certificate Full View">`;
+                } else if (type === 'pdf') {
+                    body.innerHTML = `<iframe src="${src}" class="full-media-pdf" title="Report PDF View"></iframe>`;
+                }
                 modal.style.display = 'flex';
                 setTimeout(() => modal.classList.add('show'), 10);
-                document.body.style.overflow = 'hidden';
-            }
-        }
+            };
 
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            if (modal) {
-                modal.classList.remove('show');
-                setTimeout(() => {
-                    modal.style.display = 'none';
+            window.closeMediaViewer = function closeMediaViewer() {
+                const modal = document.getElementById('mediaViewerModal');
+                if (modal) {
+                    modal.classList.remove('show');
+                    setTimeout(() => {
+                        modal.style.display = 'none';
+                        const body = document.getElementById('mediaViewerBody');
+                        if (body) body.innerHTML = '';
+                    }, 300);
+                }
+            };
+
+            window.closeMediaViewerOnBackdrop = function closeMediaViewerOnBackdrop(event) {
+                if (event.target.id === 'mediaViewerModal' || event.target.classList.contains('media-viewer-content')) {
+                    window.closeMediaViewer();
+                }
+            };
+
+            const onKeyDown = (e) => {
+                if (e.key === 'Escape') {
+                    window.closeMediaViewer();
+                    window.closeModal('femtosoftModal');
+                }
+            };
+            document.addEventListener('keydown', onKeyDown);
+
+            if (typeof window.__spaRegisterCleanup === 'function') {
+                window.__spaRegisterCleanup(() => {
+                    document.removeEventListener('keydown', onKeyDown);
                     document.body.style.overflow = '';
-                }, 300);
+                });
             }
-        }
-
-        function closeModalOnBackdrop(event, id) {
-            if (event.target.id === id) {
-                closeModal(id);
-            }
-        }
-
-        function openMediaViewer(type, src) {
-            const modal = document.getElementById('mediaViewerModal');
-            const body = document.getElementById('mediaViewerBody');
-            if (type === 'image') {
-                body.innerHTML = `<img src="${src}" class="full-media-img" alt="Certificate Full View">`;
-            } else if (type === 'pdf') {
-                body.innerHTML = `<iframe src="${src}" class="full-media-pdf" title="Report PDF View"></iframe>`;
-            }
-            modal.style.display = 'flex';
-            setTimeout(() => modal.classList.add('show'), 10);
-        }
-
-        function closeMediaViewer() {
-            const modal = document.getElementById('mediaViewerModal');
-            if (modal) {
-                modal.classList.remove('show');
-                setTimeout(() => {
-                    modal.style.display = 'none';
-                    document.getElementById('mediaViewerBody').innerHTML = '';
-                }, 300);
-            }
-        }
-
-        function closeMediaViewerOnBackdrop(event) {
-            if (event.target.id === 'mediaViewerModal' || event.target.classList.contains('media-viewer-content')) {
-                closeMediaViewer();
-            }
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeMediaViewer();
-                closeModal('femtosoftModal');
-            }
-        });
+        })();
     </script>
 
     <footer>

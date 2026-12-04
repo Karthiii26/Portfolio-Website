@@ -116,9 +116,9 @@ body {
   justify-content: center;
   margin-bottom: 80px;
   opacity: 0;
-  transform: translateY(25px);
-  animation: fadeUp 1s ease forwards;
-  animation-delay: 0.8s;
+  transform: translateY(20px);
+  animation: fadeUp 0.5s ease forwards;
+  animation-delay: 0.18s;
 }
 
 .codolio {
@@ -191,10 +191,10 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-.top { animation: fadeUp 1s ease forwards; animation-delay: .5s; }
-.leetcode { animation-delay: .5s; }
-.codechef { animation-delay: .6s; }
-.codeforces { animation-delay: .7s; }
+.top { animation: fadeUp 0.45s ease forwards; animation-delay: 0.02s; }
+.leetcode { animation-delay: 0.06s; }
+.codechef { animation-delay: 0.1s; }
+.codeforces { animation-delay: 0.14s; }
 
 footer {
   width: 100%;
