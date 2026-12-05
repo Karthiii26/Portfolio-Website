@@ -524,18 +524,7 @@
   }
 
   .navbar .logo {
-    position: absolute;
-    left: 20px;
-    opacity: 0;
-    transform: translateY(-8px) scale(0.94);
-    pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .navbar.mobile-show-logo .logo {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
+    display: none;
   }
 
   .main-nav-container {
@@ -558,12 +547,6 @@
     align-items: center;
     flex-shrink: 0;
     transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .navbar.mobile-show-logo .mobile-nav-wrapper {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.96);
-    pointer-events: none;
   }
 
   .mobile-nav-pill {
@@ -589,7 +572,6 @@
     -webkit-backdrop-filter: blur(14px) saturate(150%);
     touch-action: pan-y;
     transform-origin: left center;
-    animation: mobileLiquidStartup 0.72s cubic-bezier(0.22, 1.28, 0.36, 1) both;
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 0.3s ease, background 0.25s ease, border-color 0.25s ease;
   }
 
@@ -606,26 +588,110 @@
       transparent 85%
     );
     transform: translateX(-120%);
+    opacity: 0;
     pointer-events: none;
-    animation: mobileLiquidSheen 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
   }
 
-  @keyframes mobileLiquidStartup {
+  /* 1.2s iOS-style Startup Sequence */
+  .navbar.is-mobile-startup .mobile-nav-pill {
+    animation: iosPillStartup 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .navbar.is-mobile-startup .mobile-nav-pill::after {
+    animation: mobileLiquidSheen 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) 0.82s both;
+  }
+
+  .navbar.is-mobile-startup .mobile-nav-item {
+    animation: iosIconPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .navbar.is-mobile-startup .mobile-nav-item:nth-child(2) { animation-delay: 600ms; }
+  .navbar.is-mobile-startup .mobile-nav-item:nth-child(3) { animation-delay: 660ms; }
+  .navbar.is-mobile-startup .mobile-nav-item:nth-child(4) { animation-delay: 720ms; }
+  .navbar.is-mobile-startup .mobile-nav-item:nth-child(5) { animation-delay: 780ms; }
+  .navbar.is-mobile-startup .mobile-nav-item:nth-child(6) { animation-delay: 840ms; }
+
+  .navbar.is-mobile-startup .mobile-nav-capsule {
+    animation: iosCapsulePop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) 0.86s both;
+  }
+
+  .navbar.is-mobile-startup .mobile-nav-item.active .mobile-nav-label {
+    animation: iosLabelFade 0.25s ease 0.9s both;
+  }
+
+  .navbar.is-mobile-startup .weather-widget {
+    animation: iosWeatherSlide 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s both;
+  }
+
+  .navbar.is-mobile-reduced-fade .mobile-nav-pill,
+  .navbar.is-mobile-reduced-fade .weather-widget {
+    animation: iosReducedFade 0.2s ease both;
+  }
+
+  @keyframes iosPillStartup {
     0% {
       opacity: 0;
-      transform: translateY(-10px) scaleX(0.45) scaleY(0.75);
-      filter: blur(8px);
+      transform: scale(0.2);
+      filter: blur(0px);
     }
-    65% {
+    50% {
       opacity: 1;
-      transform: translateY(1px) scaleX(1.04) scaleY(0.97);
-      filter: blur(0);
+      transform: scale(0.45);
+      filter: blur(20px);
+    }
+    82% {
+      opacity: 1;
+      transform: scaleX(1.04) scaleY(0.98);
+      filter: blur(0px);
     }
     100% {
       opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0);
+      transform: scale(1);
+      filter: blur(0px);
     }
+  }
+
+  @keyframes iosIconPop {
+    0% {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes iosCapsulePop {
+    0% {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes iosLabelFade {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes iosWeatherSlide {
+    0% {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes iosReducedFade {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
   }
 
   @keyframes mobileLiquidSheen {

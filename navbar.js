@@ -7,7 +7,6 @@ const ASSET_VERSION = '29.0';
 
 const NAVBAR_HTML = `
 <header class="navbar">
-  <div class="logo">Portfolio</div>
   <div class="main-nav-container">
     <nav>
       <span class="nav-pill" aria-hidden="true"></span>
@@ -422,6 +421,7 @@ const NAVBAR_HTML = `
         if (activeLink) {
             positionPill(activeLink, true);
         }
+        syncMobileActiveTab(targetName, true);
 
         spaContent.classList.remove('spa-entering');
         spaContent.classList.add('spa-leaving');
@@ -546,8 +546,6 @@ const NAVBAR_HTML = `
         }
     }
 
-    let lastScrollY = 0;
-
     function updateScrollEffects() {
         scrollTicking = false;
         const currentY = window.scrollY || 0;
@@ -555,26 +553,7 @@ const NAVBAR_HTML = `
 
         if (header) {
             header.classList.toggle('nav-shrunk', currentY > 30);
-
-            if (window.innerWidth <= 780) {
-                if (currentY > 40 && currentY > lastScrollY + 4) {
-                    header.classList.add('mobile-show-logo');
-                    const moreMenu = header.querySelector('.mobile-more-menu');
-                    const moreBtn = header.querySelector('.mobile-more-btn');
-                    if (moreMenu && moreMenu.classList.contains('open')) {
-                        moreMenu.classList.remove('open');
-                        moreMenu.setAttribute('aria-hidden', 'true');
-                        if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
-                    }
-                } else if (currentY < lastScrollY - 4 || currentY <= 20) {
-                    header.classList.remove('mobile-show-logo');
-                }
-            } else {
-                header.classList.remove('mobile-show-logo');
-            }
         }
-
-        lastScrollY = currentY;
 
         const scrollBtn = document.getElementById('scrollTopBtn');
         if (scrollBtn) {
@@ -822,6 +801,39 @@ const NAVBAR_HTML = `
 
         const page = normalizePageName(window.location.pathname);
         syncMobileActiveTab(page, false);
+
+        // iOS-style startup animation (once per session, after fonts & icons load)
+        if (window.innerWidth <= 780) {
+            const wrapper = document.querySelector('#navbar .mobile-nav-wrapper');
+            const header = document.querySelector('#navbar .navbar');
+            let alreadyPlayed = false;
+            try {
+                alreadyPlayed = sessionStorage.getItem('portfolio_mobile_startup_done') === '1';
+            } catch (_) { /* ignore */ }
+
+            if (!alreadyPlayed && wrapper && header) {
+                const startAnim = () => {
+                    try {
+                        sessionStorage.setItem('portfolio_mobile_startup_done', '1');
+                    } catch (_) { /* ignore */ }
+                    if (isReducedMotion()) {
+                        header.classList.add('is-mobile-reduced-fade');
+                        setTimeout(() => header.classList.remove('is-mobile-reduced-fade'), 240);
+                        return;
+                    }
+                    header.classList.add('is-mobile-startup');
+                    setTimeout(() => {
+                        header.classList.remove('is-mobile-startup');
+                    }, 1250);
+                };
+
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => requestAnimationFrame(startAnim));
+                } else {
+                    requestAnimationFrame(startAnim);
+                }
+            }
+        }
 
         function closeMoreMenu(restoreTab = true) {
             if (!moreMenu || !moreMenu.classList.contains('open')) return;
