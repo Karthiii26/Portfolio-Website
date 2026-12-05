@@ -37,6 +37,45 @@ const NAVBAR_HTML = `
       </div>
     </div>
   </div>
+  <div class="mobile-nav-wrapper" aria-label="Mobile navigation">
+    <div class="mobile-nav-pill" role="tablist">
+      <span class="mobile-nav-capsule" aria-hidden="true"></span>
+      <a href="index.html" class="mobile-nav-item" data-page="index" role="tab" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <span class="mobile-nav-label">Home</span>
+      </a>
+      <a href="about.html" class="mobile-nav-item" data-page="about" role="tab" aria-label="About">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <span class="mobile-nav-label">About</span>
+      </a>
+      <a href="projects.html" class="mobile-nav-item" data-page="projects" role="tab" aria-label="Projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+        <span class="mobile-nav-label">Projects</span>
+      </a>
+      <a href="contact.html" class="mobile-nav-item" data-page="contact" role="tab" aria-label="Contact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <span class="mobile-nav-label">Contact</span>
+      </a>
+      <button type="button" class="mobile-nav-item mobile-more-btn" data-page="more" role="tab" aria-expanded="false" aria-label="More">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="mobile-nav-label">More</span>
+      </button>
+    </div>
+    <div class="mobile-more-menu" aria-hidden="true">
+      <a href="skills.html" class="mobile-more-card" data-page="skills">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3"/><path d="m16 9 4 3-4 3"/><path d="m13.5 7-3 10"/></svg>
+        <span>Skills</span>
+      </a>
+      <a href="platforms.html" class="mobile-more-card" data-page="platforms">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="8" rx="1"/><rect x="10.5" y="6" width="3" height="14" rx="1"/><rect x="16" y="10" width="3" height="10" rx="1"/></svg>
+        <span>Platforms</span>
+      </a>
+      <a href="globeperspectives.html" class="mobile-more-card" data-page="globeperspectives">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2h6c0-.8.3-1.5 1-2A7 7 0 0 0 12 2Z"/></svg>
+        <span>Perspectives</span>
+      </a>
+    </div>
+  </div>
   <div id="scrollTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"
       stroke-linejoin="round">
@@ -507,6 +546,8 @@ const NAVBAR_HTML = `
         }
     }
 
+    let lastScrollY = 0;
+
     function updateScrollEffects() {
         scrollTicking = false;
         const currentY = window.scrollY || 0;
@@ -514,7 +555,26 @@ const NAVBAR_HTML = `
 
         if (header) {
             header.classList.toggle('nav-shrunk', currentY > 30);
+
+            if (window.innerWidth <= 780) {
+                if (currentY > 40 && currentY > lastScrollY + 4) {
+                    header.classList.add('mobile-show-logo');
+                    const moreMenu = header.querySelector('.mobile-more-menu');
+                    const moreBtn = header.querySelector('.mobile-more-btn');
+                    if (moreMenu && moreMenu.classList.contains('open')) {
+                        moreMenu.classList.remove('open');
+                        moreMenu.setAttribute('aria-hidden', 'true');
+                        if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+                    }
+                } else if (currentY < lastScrollY - 4 || currentY <= 20) {
+                    header.classList.remove('mobile-show-logo');
+                }
+            } else {
+                header.classList.remove('mobile-show-logo');
+            }
         }
+
+        lastScrollY = currentY;
 
         const scrollBtn = document.getElementById('scrollTopBtn');
         if (scrollBtn) {
@@ -619,6 +679,7 @@ const NAVBAR_HTML = `
         }
 
         setupSpaRouting();
+        setupMobileNavbar();
 
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(() => {
@@ -642,6 +703,10 @@ const NAVBAR_HTML = `
             const currentActive = document.querySelector('#navbar nav a.active');
             if (currentActive) positionPill(currentActive, false);
         }, { once: true });
+
+        window.addEventListener('popstate', () => {
+            syncMobileActiveTab(normalizePageName(window.location.pathname), true);
+        });
 
         window.addEventListener('resize', () => {
             if (isLiquidIntroActive && typeof cancelLiquidIntroFn === 'function') {
@@ -673,6 +738,338 @@ const NAVBAR_HTML = `
         } else {
             window.addEventListener('load', prefetchNavPagesIdle, { once: true });
         }
+    }
+
+    function triggerHaptic() {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            try {
+                navigator.vibrate(10);
+            } catch (_) { /* ignore */ }
+        }
+    }
+
+    function isReducedMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function positionMobileCapsule(targetItem, animate = true) {
+        const pill = document.querySelector('#navbar .mobile-nav-pill');
+        const capsule = pill ? pill.querySelector('.mobile-nav-capsule') : null;
+        if (!pill || !capsule || !targetItem) return;
+
+        const reduced = isReducedMotion();
+        const toLeft = targetItem.offsetLeft;
+        const toWidth = targetItem.offsetWidth;
+
+        if (!animate || reduced) {
+            capsule.style.transition = 'none';
+            capsule.style.left = `${toLeft}px`;
+            capsule.style.width = `${toWidth}px`;
+            capsule.classList.add('ready');
+            void capsule.offsetWidth;
+            capsule.style.transition = '';
+            return;
+        }
+
+        capsule.classList.add('is-stretching');
+        capsule.style.left = `${toLeft}px`;
+        capsule.style.width = `${toWidth}px`;
+        capsule.classList.add('ready');
+        window.clearTimeout(capsule._stretchTimer);
+        capsule._stretchTimer = setTimeout(() => {
+            capsule.classList.remove('is-stretching');
+        }, 280);
+        window.clearTimeout(capsule._resyncTimer);
+        capsule._resyncTimer = setTimeout(() => {
+            if (targetItem.isConnected) {
+                capsule.style.left = `${targetItem.offsetLeft}px`;
+                capsule.style.width = `${targetItem.offsetWidth}px`;
+            }
+        }, 160);
+    }
+
+    function syncMobileActiveTab(pageName, animate = true) {
+        const pill = document.querySelector('#navbar .mobile-nav-pill');
+        if (!pill) return;
+        const morePages = new Set(['skills', 'platforms', 'globeperspectives']);
+        const targetPage = morePages.has(pageName) ? 'more' : (pageName || 'index');
+
+        const items = Array.from(pill.querySelectorAll('.mobile-nav-item'));
+        let activeItem = null;
+        items.forEach((item) => {
+            const match = item.dataset.page === targetPage;
+            item.classList.toggle('active', match);
+            item.setAttribute('aria-selected', match ? 'true' : 'false');
+            if (match) activeItem = item;
+        });
+
+        const moreCards = document.querySelectorAll('#navbar .mobile-more-card');
+        moreCards.forEach((card) => {
+            card.classList.toggle('active', card.dataset.page === pageName);
+        });
+
+        if (activeItem) {
+            requestAnimationFrame(() => positionMobileCapsule(activeItem, animate));
+        }
+    }
+
+    function setupMobileNavbar() {
+        const pill = document.querySelector('#navbar .mobile-nav-pill');
+        const capsule = pill ? pill.querySelector('.mobile-nav-capsule') : null;
+        const moreBtn = pill ? pill.querySelector('.mobile-more-btn') : null;
+        const moreMenu = document.querySelector('#navbar .mobile-more-menu');
+        if (!pill || !capsule) return;
+
+        const page = normalizePageName(window.location.pathname);
+        syncMobileActiveTab(page, false);
+
+        function closeMoreMenu(restoreTab = true) {
+            if (!moreMenu || !moreMenu.classList.contains('open')) return;
+            moreMenu.classList.remove('open');
+            moreMenu.setAttribute('aria-hidden', 'true');
+            if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+            if (restoreTab) {
+                syncMobileActiveTab(normalizePageName(window.location.pathname), true);
+            }
+        }
+
+        function toggleMoreMenu() {
+            if (!moreMenu || !moreBtn) return;
+            const willOpen = !moreMenu.classList.contains('open');
+            triggerHaptic();
+            if (willOpen) {
+                moreMenu.classList.add('open');
+                moreMenu.setAttribute('aria-hidden', 'false');
+                moreBtn.setAttribute('aria-expanded', 'true');
+                pill.querySelectorAll('.mobile-nav-item').forEach((el) => {
+                    el.classList.toggle('active', el === moreBtn);
+                });
+                requestAnimationFrame(() => positionMobileCapsule(moreBtn, true));
+            } else {
+                closeMoreMenu(true);
+            }
+        }
+
+        if (moreBtn) {
+            moreBtn.addEventListener('click', (e) => {
+                if (pill.dataset.justDragged === 'true') {
+                    e.preventDefault();
+                    return;
+                }
+                e.stopPropagation();
+                toggleMoreMenu();
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            if (moreMenu && moreMenu.classList.contains('open')) {
+                const wrapper = document.querySelector('#navbar .mobile-nav-wrapper');
+                if (wrapper && !wrapper.contains(e.target)) {
+                    closeMoreMenu(true);
+                }
+            }
+        });
+
+        // Smooth-scroll on click for in-page sections or current page top
+        pill.querySelectorAll('a.mobile-nav-item').forEach((link) => {
+            link.addEventListener('click', (e) => {
+                if (pill.dataset.justDragged === 'true') {
+                    e.preventDefault();
+                    return;
+                }
+                triggerHaptic();
+                closeMoreMenu(false);
+                const href = link.getAttribute('href') || '';
+                const targetPage = link.dataset.page;
+                syncMobileActiveTab(targetPage, true);
+                const current = normalizePageName(window.location.pathname);
+                if (href.startsWith('#')) {
+                    const sec = document.querySelector(href);
+                    if (sec) {
+                        e.preventDefault();
+                        sec.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' });
+                    }
+                } else if (targetPage === current) {
+                    window.scrollTo({ top: 0, behavior: isReducedMotion() ? 'auto' : 'smooth' });
+                }
+            });
+        });
+
+        if (moreMenu) {
+            moreMenu.querySelectorAll('a.mobile-more-card').forEach((card) => {
+                card.addEventListener('click', () => {
+                    triggerHaptic();
+                    syncMobileActiveTab(card.dataset.page, true);
+                    closeMoreMenu(false);
+                });
+            });
+        }
+
+        // Press-and-hold (1.15x scale + brighten glass) & Drag-across-pill
+        let holdTimer = null;
+        let heldItem = null;
+        let isDragging = false;
+        let startX = 0;
+        let pointerId = null;
+
+        function clearHold() {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            if (heldItem) {
+                heldItem.classList.remove('is-holding');
+                heldItem = null;
+            }
+            pill.classList.remove('is-bright');
+        }
+
+        function findNearestItem(clientX) {
+            const items = Array.from(pill.querySelectorAll('.mobile-nav-item'));
+            let best = items[0];
+            let bestDist = Infinity;
+            items.forEach((item) => {
+                const r = item.getBoundingClientRect();
+                const center = r.left + r.width / 2;
+                const dist = Math.abs(clientX - center);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = item;
+                }
+            });
+            return best;
+        }
+
+        pill.addEventListener('pointerdown', (e) => {
+            if (window.innerWidth > 780) return;
+            const item = e.target.closest('.mobile-nav-item');
+            if (!item) return;
+            pointerId = e.pointerId;
+            startX = e.clientX;
+            isDragging = false;
+            pill.dataset.justDragged = 'false';
+
+            holdTimer = setTimeout(() => {
+                if (!isDragging && !isReducedMotion()) {
+                    heldItem = item;
+                    item.classList.add('is-holding');
+                    pill.classList.add('is-bright');
+                    triggerHaptic();
+                }
+            }, 150);
+        });
+
+        pill.addEventListener('pointermove', (e) => {
+            if (pointerId === null || e.pointerId !== pointerId) return;
+            const dx = e.clientX - startX;
+            if (!isDragging && Math.abs(dx) > 8) {
+                isDragging = true;
+                clearHold();
+                capsule.classList.add('is-dragging');
+                if (pill.setPointerCapture) {
+                    try { pill.setPointerCapture(pointerId); } catch (_) { /* ignore */ }
+                }
+            }
+            if (isDragging) {
+                const pillRect = pill.getBoundingClientRect();
+                const capWidth = capsule.offsetWidth || 44;
+                const minLeft = 5;
+                const maxLeft = Math.max(minLeft, pillRect.width - capWidth - 5);
+                const relX = e.clientX - pillRect.left - capWidth / 2;
+                const clamped = Math.max(minLeft, Math.min(maxLeft, relX));
+                capsule.style.left = `${clamped}px`;
+
+                const nearest = findNearestItem(e.clientX);
+                if (nearest) {
+                    pill.querySelectorAll('.mobile-nav-item').forEach((el) => {
+                        el.classList.toggle('active', el === nearest);
+                    });
+                }
+            }
+        });
+
+        function endPointer(e) {
+            if (pointerId === null || e.pointerId !== pointerId) return;
+            clearHold();
+            if (isDragging) {
+                isDragging = false;
+                capsule.classList.remove('is-dragging');
+                pill.dataset.justDragged = 'true';
+                setTimeout(() => { pill.dataset.justDragged = 'false'; }, 80);
+
+                const nearest = findNearestItem(e.clientX);
+                if (nearest) {
+                    triggerHaptic();
+                    if (nearest === moreBtn) {
+                        toggleMoreMenu();
+                    } else if (nearest.tagName === 'A') {
+                        pill.dataset.justDragged = 'false';
+                        nearest.click();
+                    }
+                }
+            }
+            pointerId = null;
+        }
+
+        pill.addEventListener('pointerup', endPointer);
+        pill.addEventListener('pointercancel', endPointer);
+
+        // Weather chip tap: press-scale + small glass tooltip with condition
+        const weatherEl = document.getElementById('nav-weather');
+        if (weatherEl) {
+            let tooltipEl = weatherEl.querySelector('.mobile-weather-tooltip');
+            if (!tooltipEl) {
+                tooltipEl = document.createElement('div');
+                tooltipEl.className = 'mobile-weather-tooltip';
+                weatherEl.appendChild(tooltipEl);
+            }
+            let tipTimer = null;
+            weatherEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerHaptic();
+                weatherEl.classList.add('is-tapped');
+                setTimeout(() => weatherEl.classList.remove('is-tapped'), 180);
+
+                const cond =
+                    weatherEl.getAttribute('data-tooltip') ||
+                    weatherEl.getAttribute('aria-label') ||
+                    (weatherEl.querySelector('.weather-label') && weatherEl.querySelector('.weather-label').textContent) ||
+                    'Current Weather';
+                tooltipEl.textContent = cond;
+                tooltipEl.classList.add('show');
+                clearTimeout(tipTimer);
+                tipTimer = setTimeout(() => tooltipEl.classList.remove('show'), 2200);
+            });
+        }
+
+        // IntersectionObserver for in-page sections
+        if ('IntersectionObserver' in window) {
+            const sectionIds = ['home', 'projects', 'about', 'contact', 'skills', 'platforms', 'perspectives'];
+            const observed = sectionIds
+                .map((id) => document.getElementById(id))
+                .filter(Boolean);
+            if (observed.length > 0) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.id;
+                            const mapped = id === 'home' ? 'index' : id === 'perspectives' ? 'globeperspectives' : id;
+                            syncMobileActiveTab(mapped, true);
+                        }
+                    });
+                }, { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 });
+                observed.forEach((sec) => observer.observe(sec));
+            }
+        }
+
+        window.addEventListener('popstate', () => {
+            syncMobileActiveTab(normalizePageName(window.location.pathname), true);
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth <= 780) {
+                const active = pill.querySelector('.mobile-nav-item.active');
+                if (active) positionMobileCapsule(active, false);
+            }
+        });
     }
 
     if (document.readyState === 'loading') {
