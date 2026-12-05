@@ -759,12 +759,19 @@ const NAVBAR_HTML = `
             capsule.classList.remove('is-stretching');
         }, 280);
         window.clearTimeout(capsule._resyncTimer);
+        window.clearTimeout(capsule._resyncFinalTimer);
         capsule._resyncTimer = setTimeout(() => {
             if (targetItem.isConnected) {
                 capsule.style.left = `${targetItem.offsetLeft}px`;
                 capsule.style.width = `${targetItem.offsetWidth}px`;
             }
         }, 160);
+        capsule._resyncFinalTimer = setTimeout(() => {
+            if (targetItem.isConnected) {
+                capsule.style.left = `${targetItem.offsetLeft}px`;
+                capsule.style.width = `${targetItem.offsetWidth}px`;
+            }
+        }, 320);
     }
 
     function syncMobileActiveTab(pageName, animate = true) {
@@ -797,7 +804,8 @@ const NAVBAR_HTML = `
         const capsule = pill ? pill.querySelector('.mobile-nav-capsule') : null;
         const moreBtn = pill ? pill.querySelector('.mobile-more-btn') : null;
         const moreMenu = document.querySelector('#navbar .mobile-more-menu');
-        if (!pill || !capsule) return;
+        if (!pill || !capsule || pill.dataset.mobileInit === '1') return;
+        pill.dataset.mobileInit = '1';
 
         const page = normalizePageName(window.location.pathname);
         syncMobileActiveTab(page, false);
