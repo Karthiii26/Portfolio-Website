@@ -7,6 +7,7 @@ const ASSET_VERSION = '29.0';
 
 const NAVBAR_HTML = `
 <header class="navbar">
+  <div class="logo">Portfolio</div>
   <div class="main-nav-container">
     <nav>
       <span class="nav-pill" aria-hidden="true"></span>
@@ -552,13 +553,18 @@ const NAVBAR_HTML = `
         const header = document.querySelector('#navbar .navbar');
 
         if (header) {
-            header.classList.toggle('nav-shrunk', currentY > 30);
+            const shouldShrink = currentY > 30;
+            if (header.classList.contains('nav-shrunk') !== shouldShrink) {
+                header.classList.toggle('nav-shrunk', shouldShrink);
+            }
         }
 
         const scrollBtn = document.getElementById('scrollTopBtn');
         if (scrollBtn) {
             const isAtBottom = (window.innerHeight + currentY) >= (document.documentElement.scrollHeight - 10);
-            scrollBtn.classList.toggle('show', isAtBottom);
+            if (scrollBtn.classList.contains('show') !== isAtBottom) {
+                scrollBtn.classList.toggle('show', isAtBottom);
+            }
         }
     }
 
@@ -977,9 +983,12 @@ const NAVBAR_HTML = `
             }, 150);
         });
 
+        let dragRaf = 0;
+
         pill.addEventListener('pointermove', (e) => {
             if (pointerId === null || e.pointerId !== pointerId) return;
-            const dx = e.clientX - startX;
+            const clientX = e.clientX;
+            const dx = clientX - startX;
             if (!isDragging && Math.abs(dx) > 8) {
                 isDragging = true;
                 clearHold();
@@ -989,20 +998,24 @@ const NAVBAR_HTML = `
                 }
             }
             if (isDragging) {
-                const pillRect = pill.getBoundingClientRect();
-                const capWidth = capsule.offsetWidth || 44;
-                const minLeft = 5;
-                const maxLeft = Math.max(minLeft, pillRect.width - capWidth - 5);
-                const relX = e.clientX - pillRect.left - capWidth / 2;
-                const clamped = Math.max(minLeft, Math.min(maxLeft, relX));
-                capsule.style.left = `${clamped}px`;
+                if (dragRaf) cancelAnimationFrame(dragRaf);
+                dragRaf = requestAnimationFrame(() => {
+                    dragRaf = 0;
+                    const pillRect = pill.getBoundingClientRect();
+                    const capWidth = capsule.offsetWidth || 44;
+                    const minLeft = 5;
+                    const maxLeft = Math.max(minLeft, pillRect.width - capWidth - 5);
+                    const relX = clientX - pillRect.left - capWidth / 2;
+                    const clamped = Math.max(minLeft, Math.min(maxLeft, relX));
+                    capsule.style.left = `${clamped}px`;
 
-                const nearest = findNearestItem(e.clientX);
-                if (nearest) {
-                    pill.querySelectorAll('.mobile-nav-item').forEach((el) => {
-                        el.classList.toggle('active', el === nearest);
-                    });
-                }
+                    const nearest = findNearestItem(clientX);
+                    if (nearest) {
+                        pill.querySelectorAll('.mobile-nav-item').forEach((el) => {
+                            el.classList.toggle('active', el === nearest);
+                        });
+                    }
+                });
             }
         });
 
